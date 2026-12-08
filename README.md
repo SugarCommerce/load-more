@@ -93,6 +93,73 @@ document.addEventListener( 'my-plugin:redrawn', init );
 (list `LoadMore::handle()` as the importing module's dependency). Clicks are
 heard on the document, so a redrawn "Load more" button works at once.
 
+## A list a REST route pages
+
+A list no Query Loop draws -- reviews, an account page's orders, anything a
+route of your own pages -- has its "Load more" from a second script module,
+`assets/js/rest.js`, registered by `LoadMore::rest()` (its id,
+`sugarcommerce-load-more-rest` unprefixed). The route draws the rows and
+answers with JSON:
+
+```json
+{ "html": "<li>…</li><li>…</li>", "more": true, "total": 24, "page": 2, "status": "Showing 10 of 24" }
+```
+
+`page` and `status` are optional. The module asks for the next page when
+the button is pressed (or, with `scroll`, as it nears the screen), adds its
+rows, hides the button's box when there is no page after, says the status
+in a live region, and shows only the newest answer, so a search typed
+quickly ends on what was typed last.
+
+```php
+use SugarCommerce\LoadMore\LoadMore;
+
+wp_register_script_module( 'my-plugin-reviews', plugins_url( 'reviews.js', __FILE__ ), [ LoadMore::rest() ] );
+```
+
+```js
+// reviews.js
+import { restList } from 'sugarcommerce-load-more-rest';
+
+const root = document.querySelector( '.my-plugin-reviews' );
+const sort = root.querySelector( 'select' );
+const list = restList( root, {
+	url: root.dataset.route,
+	params: () => ( { sort: sort.value } ),
+	list: root.querySelector( 'ol' ),
+	button: root.querySelector( '.my-plugin-reviews__more' ),
+	status: root.querySelector( '[role="status"]' ),
+	failed: 'That did not load. Try again.',
+} );
+
+sort.addEventListener( 'change', () => list.load( false ) );
+```
+
+`load( true )` adds the next page and `load( false )` asks again from the
+first, in place of the rows; both return the route's answer (`{ status,
+data }`, status 0 when it could not be reached). `page()` says the page
+reached. The options:
+
+| Option | What it is |
+| --- | --- |
+| `url` | The route, or a function returning it (asked every time, so it can change) |
+| `list` | Where the rows go, or a function returning it |
+| `params` | A function returning what to ask for beside the page; `''` and `null` are left out |
+| `nonce`, `headers` | The REST nonce for a signed-in user (or a function returning it), other headers |
+| `wrap` | When the route draws the whole list -- its `<ul>`, or an empty state -- the wrapper's selector: the first page replaces what is in `list`, a page added puts its rows in the wrapper there |
+| `button` | The "Load more" button |
+| `box` | What is hidden when there is no page after and marked `is-loading` while one loads (the button) |
+| `loading` | What the button says while a page loads (it keeps its words) |
+| `scroll` | Also load as the button nears the screen; pressing it still works |
+| `search`, `searchParam`, `searchDelay` | A search box: sent as `search`, the list asked again from the first page once typing pauses (250 ms) |
+| `status`, `say`, `failed` | A live region; a function of the answer and how many rows show for what it says (the answer's `status`); what it says when a page cannot be had |
+| `page`, `pageParam` | The page drawn with the page (1), and its parameter (`page`) |
+
+The root gets `aria-busy` while a page loads, and
+`sugarcommerce-load-more:loaded` bubbles from it once rows are in, with
+`detail: { items, append, answer }` -- the rows added, whether after the
+others, and the route's JSON.
+
 ## Styling
 
 `.sugarcommerce-load-more` is the nav, `.sugarcommerce-load-more__button`
@@ -112,7 +179,7 @@ Interactivity API router if your pages are swapped in place.
 
 ```bash
 composer test        # PHP, against stubs and WordPress's HTML API on disk
-npm run test:js      # the script in jsdom (Vitest)
+npm run test:js      # the scripts in jsdom (Vitest)
 npm run test:browser # Playwright, with WordPress's own Interactivity API and router
 ```
 

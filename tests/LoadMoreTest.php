@@ -227,6 +227,15 @@ final class LoadMoreTest extends TestCase {
 		$this->assertSame( 'Load as you scroll', $config['labels']['scroll'] );
 	}
 
+	public function test_the_rest_module_is_registered_with_no_dependencies(): void {
+		$this->assertSame( 'sugarcommerce-load-more-rest', LoadMore::rest() );
+
+		$module = $GLOBALS['load_more_wp']['modules']['sugarcommerce-load-more-rest'];
+
+		$this->assertStringEndsWith( '/load-more/assets/js/rest.js', $module['src'] );
+		$this->assertSame( [], $module['deps'] );
+	}
+
 	public function test_the_hooks_go_in_once(): void {
 		$hooks = array_column( $GLOBALS['load_more_wp']['hooks'], 0 );
 

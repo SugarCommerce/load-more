@@ -194,6 +194,32 @@ final class LoadMore {
 	}
 
 	/**
+	 * Register the module for a list a REST route pages
+	 * (`assets/js/rest.js`, `restList()`), once, and say its id -- to list
+	 * as a dependency of the module that imports it:
+	 *
+	 *     wp_register_script_module( 'my-plugin-reviews', $url, [ LoadMore::rest() ] );
+	 *
+	 * Safe on every request; it costs nothing until a module importing it
+	 * is enqueued.
+	 *
+	 * @return string `sugarcommerce-load-more-rest` unprefixed.
+	 * @since 1.0.0
+	 */
+	public static function rest(): string {
+		$id  = Assets::handle( __NAMESPACE__, 'load-more-rest' );
+		$url = Assets::url( __FILE__, 'js/rest.js' );
+
+		if ( null !== $url && function_exists( 'wp_register_script_module' ) ) {
+			$path = Assets::path( __FILE__, 'js/rest.js' );
+
+			wp_register_script_module( $id, $url, [], null !== $path && is_file( $path ) ? (string) filemtime( $path ) : false );
+		}
+
+		return $id;
+	}
+
+	/**
 	 * The words: the caller's over the defaults.
 	 *
 	 * @param int $total How many items the loop lists in all; 0 when not known.
