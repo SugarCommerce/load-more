@@ -1,0 +1,39 @@
+/*
+ * A Query Loop's "Load more" button (SugarCommerce\LoadMore\LoadMore), in
+ * two halves.
+ *
+ * What makes it work is at the weight it needs: the editor's canvas shows
+ * the button in place of the page numbers, as the site does. How it looks
+ * is at :where(), so any rule a theme writes wins: the button is the
+ * theme's own (`wp-element-button`), centred; while it loads it dims; at
+ * the end "All 24 shown" takes its place as quiet text.
+ */
+
+/* In the editor (assets/js/editor.js): the button in place of the page
+   numbers, as on the site. */
+.is-sugarcommerce-load-more > :not(.sugarcommerce-load-more__button) {
+	display: none !important;
+}
+
+.sugarcommerce-load-more.is-loading .sugarcommerce-load-more__button {
+	cursor: progress;
+}
+
+/* The look. */
+:where(.sugarcommerce-load-more) {
+	justify-content: center;
+}
+
+:where(.sugarcommerce-load-more.is-loading .sugarcommerce-load-more__button) {
+	opacity: 0.6;
+}
+
+:where(.sugarcommerce-load-more.is-complete:not(.has-end)) {
+	margin: 0;
+}
+
+:where(.sugarcommerce-load-more__end) {
+	margin: 0;
+	font-size: var(--wp--preset--font-size--small, 0.875em);
+	opacity: 0.7;
+}
