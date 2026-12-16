@@ -59,6 +59,10 @@ function serve( pages ) {
 		return {
 			ok: path in pages,
 			status: path in pages ? 200 : 404,
+			url: new URL( url, window.location.href ).href,
+			headers: new window.Headers( {
+				'Content-Type': 'text/html; charset=UTF-8',
+			} ),
 			text: async () => pages[ path ],
 		};
 	} );
@@ -414,6 +418,39 @@ describe( 'a page that cannot be had', () => {
 
 		await scroll();
 		expect( window.fetch ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'takes nothing from another site, nor from a file that is not a page', async () => {
+		const planted = page( [ 9 ], '' );
+		const answer = ( url, type ) => ( {
+			ok: true,
+			status: 200,
+			url,
+			headers: new window.Headers( { 'Content-Type': type } ),
+			text: async () => planted,
+		} );
+
+		// The button names another site: not even asked.
+		window.fetch = vi.fn();
+		show( scroller().replace( '#page-2', 'https://elsewhere.test/2/' ) );
+		await scroll();
+		expect( window.fetch ).not.toHaveBeenCalled();
+		expect( ids() ).toEqual( [ '1', '2' ] );
+
+		// This site's address, answered from another, and an uploaded file.
+		for ( const [ path, url, type ] of [
+			[ '/away/', 'https://elsewhere.test/2/', 'text/html' ],
+			[ '/a.txt', 'http://localhost:3000/a.txt', 'text/plain' ],
+		] ) {
+			window.fetch = vi.fn().mockResolvedValue( answer( url, type ) );
+			window.history.replaceState( null, '', path );
+			show( scroller().replace( '#page-2', path ) );
+			await scroll();
+			expect( window.fetch ).toHaveBeenCalledTimes( 1 );
+			expect( ids() ).toEqual( [ '1', '2' ] );
+		}
+
+		window.history.replaceState( null, '', '/' );
 	} );
 
 	it( 'is followed as a link when the button was pressed', async () => {

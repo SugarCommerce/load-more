@@ -163,18 +163,32 @@ function address( url = window.location.href ) {
 }
 
 /**
- * Fetch a page's markup.
+ * Fetch a page's markup: one of this site's own pages, or it throws.
  *
  * @param {string} url The address.
  * @return {Promise<string>} The markup.
  */
 async function fetchPage( url ) {
+	const here = window.location.origin;
+
+	// Only this site's own pages: what comes back goes into this one, and
+	// the button's address is markup an author can write.
+	if ( new URL( url, window.location.href ).origin !== here ) {
+		throw new Error( 'origin' );
+	}
+
 	const response = await window.fetch( url, {
 		credentials: 'same-origin',
 		headers: { Accept: 'text/html' },
 	} );
 
-	if ( ! response.ok ) {
+	// A page, not an uploaded text file, and not somewhere else's after a
+	// redirect.
+	if (
+		! response.ok ||
+		new URL( response.url ).origin !== here ||
+		! /^text\/html/i.test( response.headers.get( 'content-type' ) || '' )
+	) {
 		throw new Error( String( response.status ) );
 	}
 

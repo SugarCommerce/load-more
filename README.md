@@ -177,6 +177,14 @@ writes wins.
 (`sugarcommerce-load-more`, another for a prefixed copy) -- list it for the
 Interactivity API router if your pages are swapped in place.
 
+## Security
+
+The button's address is markup, and somebody who may only write posts can
+type markup: a link of their own in a Query Loop of their own. What comes
+back from it goes into the page, so a page is taken only from this site --
+the address asked and, after any redirect, the one that answered -- and
+only as HTML, never an uploaded text file.
+
 ## Tests
 
 ```bash
