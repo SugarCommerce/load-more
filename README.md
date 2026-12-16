@@ -19,7 +19,9 @@ next page, styled as the theme's button (`wp-element-button`):
 - with the script (a script module, `assets/js/load-more.js`) a click
   fetches the next page, takes its items from the same Query Loop and adds
   them to the list; on `scroll` the same happens as the button nears the
-  screen, the button staying the way in for a keyboard;
+  screen, the button staying the way in for a keyboard. When the next page
+  cannot be had, a press follows the link, and scrolling stops loading and
+  leaves the button;
 - the list is drawn by the **Interactivity API router**: the Query Loop is
   a router region (core makes it one with "Reload full page" off; this
   makes one with it on), so blocks with directives in the new items work

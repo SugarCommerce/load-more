@@ -74,6 +74,10 @@ const drawn = new Map();
 // The Query Loops loading now, by their place on the page.
 const busy = new Set();
 
+// The Query Loops whose next page could not be had while scrolling, by the
+// page's address and their place on it: theirs wait for the button.
+const stalled = new Set();
+
 // The buttons watched as the screen nears them.
 const watched = new WeakSet();
 
@@ -613,16 +617,23 @@ function near( button ) {
 /**
  * Load the next pages into a Query Loop's grid.
  *
- * @param {number} index   The Query Loop's place on the page.
- * @param {number} [count] How many pages.
+ * @param {number}  index   The Query Loop's place on the page.
+ * @param {number}  [count] How many pages.
+ * @param {boolean} [asked] Whether the button was pressed for it.
  * @return {Promise<boolean>} Whether there are more.
  */
-async function more( index, count = 1 ) {
+async function more( index, count = 1, asked = false ) {
 	const query = queries()[ index ];
 	const nav = query?.querySelector( NAV );
 	const button = nav?.querySelector( BUTTON );
 
 	if ( busy.has( index ) || ! button || ! query.querySelector( LIST ) ) {
+		return false;
+	}
+
+	const place = `${ address() } ${ index }`;
+
+	if ( ! asked && stalled.has( place ) ) {
 		return false;
 	}
 
@@ -643,8 +654,15 @@ async function more( index, count = 1 ) {
 			? await viaRouter( index, count )
 			: await inPlace( index, count );
 	} catch {
-		// The plain link, then.
-		window.location.href = url;
+		// Pressed: the plain link, then. Loaded by scrolling, or on the way
+		// Back, the visitor asked for nothing: they stay where they are,
+		// with the button to press.
+		if ( asked ) {
+			window.location.href = url;
+		} else {
+			stalled.add( place );
+		}
+
 		return false;
 	} finally {
 		busy.delete( index );
@@ -663,6 +681,8 @@ async function more( index, count = 1 ) {
 	if ( ! result ) {
 		return false;
 	}
+
+	stalled.delete( place );
 
 	// How many pages this loop has added, for a reload or Back to add them
 	// again; the address stays this page's.
@@ -781,7 +801,7 @@ document.addEventListener( 'click', ( event ) => {
 	}
 
 	event.preventDefault();
-	more( queries().indexOf( query ) );
+	more( queries().indexOf( query ), 1, true );
 } );
 
 /**

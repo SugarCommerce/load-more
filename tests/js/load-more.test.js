@@ -375,3 +375,50 @@ describe( 'a click', () => {
 		).toBe( 'All 7 shown' );
 	} );
 } );
+
+describe( 'a page that cannot be had', () => {
+	// The link is to a place on this page, so that following it shows here.
+	const scroller = () =>
+		page( [ 1, 2 ], '#page-2' ).replace(
+			'data-sugarcommerce-load="more"',
+			'data-sugarcommerce-load="scroll"'
+		);
+
+	const scroll = async () => {
+		window.dispatchEvent( new window.Event( 'scroll' ) );
+		await new Promise( ( resolve ) => setTimeout( resolve, 50 ) );
+	};
+
+	beforeEach( () => {
+		window.location.hash = '';
+		window.fetch = vi.fn().mockRejectedValue( new TypeError( 'offline' ) );
+		show( scroller() );
+	} );
+
+	afterEach( () => {
+		window.location.hash = '';
+	} );
+
+	it( 'leaves a visitor who was only scrolling where they are, and is not asked for again', async () => {
+		await scroll();
+
+		const button = document.querySelector(
+			'.sugarcommerce-load-more__button'
+		);
+
+		expect( window.fetch ).toHaveBeenCalledTimes( 1 );
+		expect( window.location.hash ).toBe( '' );
+		expect( ids() ).toEqual( [ '1', '2' ] );
+		expect( button.textContent ).toBe( 'Load more' );
+		expect( button.hasAttribute( 'aria-busy' ) ).toBe( false );
+
+		await scroll();
+		expect( window.fetch ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'is followed as a link when the button was pressed', async () => {
+		await press();
+
+		expect( window.location.hash ).toBe( '#page-2' );
+	} );
+} );
