@@ -1,6 +1,6 @@
 {
   "name": "sugarcommerce/load-more",
-  "description": "\"Load more\" and \"Load as you scroll\" for any Query Loop: a setting on core's Pagination block, a plain link to the next page without a script, and the next pages' items added in place through the Interactivity API router.",
+  "description": "Load more and infinite scroll for WordPress Query Loop blocks.",
   "type": "library",
   "license": "GPL-2.0-or-later",
   "homepage": "https://github.com/sugarcommerce/load-more",
