@@ -1,4 +1,4 @@
-# SugarCommerce Load More
+# Load More
 
 "Load more" and "Load as you scroll" for any Query Loop -- posts,
 products, any post type -- as a setting on core's Pagination block. A
@@ -12,29 +12,26 @@ items are added in place, drawn by the Interactivity API's router.
 them; **a "Load more" button**; or **load as you scroll**. In the editor
 it is a "Pagination style" panel, and the canvas shows the button in
 place of the page numbers. On the site the block becomes one link to the
-next page, styled as the theme's button (`wp-element-button`):
+next page, styled as the theme's button (`wp-element-button`): a plain link
+without a script, and with one, the next page's items added in place.
 
-- it works with no script -- it is the link to the next page -- and the
-  last page draws nothing;
-- with the script (a script module, `assets/js/load-more.js`) a click
-  fetches the next page, takes its items from the same Query Loop and adds
-  them to the list; on `scroll` the same happens as the button nears the
-  screen, the button staying the way in for a keyboard. When the next page
-  cannot be had, a press follows the link, and scrolling stops loading and
-  leaves the button;
-- the list is drawn by the **Interactivity API router**: the Query Loop is
-  a router region (core makes it one with "Reload full page" off; this
-  makes one with it on), so blocks with directives in the new items work
-  as on the first, and the router knows the list as it is on screen. A
-  page where client navigation is off has the items copied in instead;
-- **ids** the new items share with the page are made unique, with the
-  labels, controls, `#` links and radio groups that name them;
-- the **address** stays the page's own; how many pages were added is kept
-  in the history entry, so a reload or Back adds them again and returns to
-  where the visitor was, and a shared link opens the first page;
-- a live region says how many came ("3 more loaded"), and at the end the
-  button gives way to "All 24 shown", the keyboard moving to the first
-  item that came.
+## Features
+
+* Give a Query Loop a "Load more" button or load as you scroll, as a setting
+  on core's Pagination block, shown in the editor as on the site
+* Keep it working with no script: the button is the link to the next page,
+  the last page draws nothing, and when a page cannot be had a press follows
+  the link
+* Add the next page's items with the Interactivity API router, so blocks
+  with directives in them work as on the first page (copied in where client
+  navigation is off)
+* Make ids the new items share with the page unique, with the labels,
+  controls, `#` links and radio groups that name them
+* Keep the page's own address: a reload or Back adds the pages again and
+  returns to where the visitor was, and a shared link opens the first page
+* Say how many came ("3 more loaded"), end with "All 24 shown", and move
+  the keyboard to the first item that came
+* Page a list no Query Loop draws, from a REST route
 
 ## Installation
 
@@ -42,7 +39,7 @@ next page, styled as the theme's button (`wp-element-button`):
 composer require sugarcommerce/load-more
 ```
 
-## Usage
+## Quick start
 
 ```php
 use SugarCommerce\LoadMore\LoadMore;
@@ -195,8 +192,8 @@ npm run test:browser # Playwright, with WordPress's own Interactivity API and ro
 
 ## Requirements
 
-- PHP 8.3 or later
-- WordPress 6.5 or later (script modules, the Interactivity API and its router)
+* PHP 8.3 or later
+* WordPress 7.2 or later
 
 ## License
 

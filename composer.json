@@ -3,7 +3,7 @@
   "description": "Load more and infinite scroll for WordPress Query Loop blocks.",
   "type": "library",
   "license": "GPL-2.0-or-later",
-  "homepage": "https://github.com/sugarcommerce/load-more",
+  "homepage": "https://github.com/SugarCommerce/load-more",
   "authors": [
     {
       "name": "David Sherlock",
@@ -74,7 +74,7 @@
     ]
   },
   "support": {
-    "issues": "https://github.com/sugarcommerce/load-more/issues",
-    "source": "https://github.com/sugarcommerce/load-more"
+    "issues": "https://github.com/SugarCommerce/load-more/issues",
+    "source": "https://github.com/SugarCommerce/load-more"
   }
 }
